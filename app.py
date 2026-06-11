@@ -6,18 +6,25 @@ import os
 import time
 import sys
 
-# Load API Key first
+# Load API Key
 load_dotenv()
 api_key = os.getenv("grok_key")
+
+# Streamlit Cloud Secret fallback
+if not api_key and "grok_key" in st.secrets:
+    api_key = st.secrets["grok_key"]
 
 # Ensure groq can be imported
 try:
     import groq
     from groq import Groq
+    if not api_key:
+        st.error("GROQ API Key not found. Please set 'grok_key' in your environment variables or Streamlit Secrets.")
+        st.stop()
     client = Groq(api_key=api_key)
     groq_available = True
 except Exception as e:
-    st.error(f"Groq import error: {e}\n\nPython path: {sys.path}")
+    st.error(f"Groq initialization error: {e}")
     groq_available = False
     st.stop()
 
